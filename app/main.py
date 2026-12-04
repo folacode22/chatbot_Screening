@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from sqlalchemy.orm import Session, selectinload
 from app.config import settings
 from app.database import Base, engine, get_db
@@ -15,6 +18,26 @@ app = FastAPI(
     description="Academic prototype API. Not a diagnostic tool; screening rules are not clinically validated.",
     version="0.1.0",
 )
+
+# Serve the built React/Vite frontend from the same FastAPI deployment.
+# Vercel includes frontend/dist in the Python function bundle (see vercel.json).
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+app.mount(
+    "/assets",
+    StaticFiles(directory=str(FRONTEND_DIST / "assets"), check_dir=False),
+    name="frontend-assets",
+)
+
+@app.get("/", include_in_schema=False)
+def frontend_homepage():
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(index_file)
+    return {
+        "service": "LASU Malaria and Febrile Disease Screening",
+        "status": "API is running; frontend build was not found.",
+        "docs": "/docs",
+    }
 
 @app.get("/health")
 @app.get("/api/health")

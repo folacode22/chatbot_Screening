@@ -33,15 +33,16 @@ Authentication, clinical validation, privacy/security review, production deploym
 
 ## Vercel deployment
 
-This repository includes a Vercel configuration:
-- `frontend/` is built with Vite and published from `frontend/dist`.
-- `api/index.py` exposes the FastAPI application as a Vercel Python Function.
-- Requests beginning with `/api/` are routed to FastAPI.
-- The frontend uses same-origin `/api/v1` requests by default. No `VITE_API_URL` is needed for a single-domain Vercel deployment.
+This project is deployed as one FastAPI application that also serves the built React/Vite frontend:
+- Vercel runs `npm run build` to create `frontend/dist`.
+- `api/index.py` exposes the FastAPI application.
+- `app/main.py` serves `frontend/dist/index.html` at `/` and static assets at `/assets/*`.
+- The API remains available under `/api/v1/*`; `/docs` exposes the API documentation.
+- `vercel.json` includes the built frontend files in the Python function bundle.
 
-In Vercel, import the repository and keep the **Root Directory** set to the repository root (the folder containing `vercel.json`, `package.json`, `app/`, and `frontend/`). Use the detected/default build settings or:
-- Build command: `npm run build`
-- Output directory: `frontend/dist`
+In Vercel, set the project Root Directory to the repository root (the folder containing `vercel.json`, `package.json`, `app/`, `api/`, and `frontend/`). Remove any dashboard overrides for Build Command, Output Directory, or Install Command if they conflict with the repository configuration. The Build Command is `npm run build`.
+
+After deployment, test `/`, `/docs`, `/health`, and `/api/v1/questions`.
 
 ### Database note
-When no `DATABASE_URL` is configured on Vercel, this prototype uses `/tmp/lasu_screening.db` so the function can initialize. Vercel's `/tmp` storage is temporary and is not a reliable persistent database. For persistent screening sessions, configure `DATABASE_URL` to a managed PostgreSQL database before real use. Do not use this prototype for clinical decisions; the screening rules remain unvalidated.
+When no `DATABASE_URL` is configured on Vercel, this prototype uses `/tmp/lasu_screening.db`. Vercel temporary storage is not persistent. Configure a managed PostgreSQL database before relying on saved screening sessions. This is an academic prototype, not a diagnostic tool; screening rules remain unvalidated.
