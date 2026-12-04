@@ -17,6 +17,7 @@ app = FastAPI(
 )
 
 @app.get("/health")
+@app.get("/api/health")
 def health():
     return {"status": "ok", "service": "lasu-screening-api"}
 

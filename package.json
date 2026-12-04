@@ -1,0 +1,11 @@
+{
+  "name": "lasu-malaria-screening",
+  "private": true,
+  "version": "0.2.1",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace frontend"
+  }
+}
